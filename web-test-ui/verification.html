@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIMPELA SYSTEM</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            /* Palette: Technical Industrial */
+            --bg-base: #111316;
+            /* Deep matte black/grey */
+            --bg-panel: #181A1F;
+            /* Component background */
+            --bg-input: #0D0E11;
+            /* Deepset input fields */
+
+            --border-subtle: #242830;
+            /* Grid lines */
+            --border-bright: #3A4050;
+            /* Active borders */
+            --border-accent: #FF4500;
+            /* International Orange */
+
+            --text-primary: #E0E6ED;
+            /* High readability off-white */
+            --text-secondary: #8B95A3;
+            /* Technical grey text */
+            --text-dim: #4B5260;
+            /* Background labels */
+
+            --accent-orange: #FF4500;
+            /* Primary Action / Attention */
+            --accent-teal: #00B8D4;
+            /* Information / Status */
+            --accent-green: #00E676;
+            /* Success / Safe */
+            --accent-red: #FF1744;
+            /* Danger / Error */
+
+            --font-ui: 'IBM Plex Sans', sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Global Aesthetics --- */
+        body {
+            font-family: var(--font-ui);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-size: 13px;
+            height: 100vh;
+            overflow: hidden;
+
+            /* The Grid: Technical background pattern */
+            background-image:
+                linear-gradient(var(--border-subtle) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        /* HARD EDGES ONLY - No rounded corners */
+        .btn,
+        .card,
+        .input,
+        .modal,
+        .tag,
+        .avatar {
+            border-radius: 0 !important;
+        }
+
+        /* SCROLLBAR - Minimal technical */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-bright);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-orange);
+        }
+
+        /* --- Layout Structures --- */
+        .app-shell {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            height: 100vh;
+        }
+
+        /* --- Sidebar: Control Panel --- */
+        .sidebar {
+            grid-row: 1 / -1;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-bright);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand-section {
+            height: 48px;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            background: var(--accent-orange);
+            color: #000;
+        }
+
+        .brand-logo {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 16px;
+            letter-spacing: -0.05em;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-container {
+            padding: 24px 0;
+            flex: 1;
+        }
+
+        .nav-section-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            padding: 0 16px 8px;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-subtle);
+            margin-left: 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            cursor: pointer;
+            border-left: 2px solid transparent;
+            transition: all 0.1s;
+        }
+
+        .nav-item:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .nav-item.active {
+            color: var(--accent-orange);
+            background: rgba(255, 69, 0, 0.05);
+            border-left-color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        .user-panel {
+            padding: 16px;
+            border-top: 1px solid var(--border-bright);
+            background: #15171B;
+        }
+
+        .user-block {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .user-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-bright);
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+        }
+
+        .user-meta {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .user-role {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        /* --- Header: Telemetry Strip --- */
+        .topbar {
+            background: var(--bg-base);
+            border-bottom: 1px solid var(--border-bright);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+        }
+
+        .breadcrumbs {
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        .breadcrumbs span {
+            color: var(--text-primary);
+        }
+
+        .system-status {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-green);
+        }
+
+        .status-indicator::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: currentColor;
+        }
+
+        .status-animate {
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* --- Main Content --- */
+        .main-content {
+            padding: 24px;
+            overflow-y: auto;
+            position: relative;
+            flex: 1;
+            /* Take remaining height */
+        }
+
+        .main-content::before {
+            /* Decorative "blueprint" corner */
+            content: 'SEC-01 MAIN_VIEW';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--border-bright);
+            pointer-events: none;
+        }
+
+        /* --- Card: Data Unit --- */
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        /* Decorative corner notches */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: -1px;
+            right: -1px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid var(--accent-orange);
+            border-right: 2px solid var(--accent-orange);
+        }
+
+        .card-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-bright);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .card-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-orange);
+            /* Stamped look */
+            background: rgba(255, 69, 0, 0.1);
+            padding: 4px 8px;
+            border: 1px solid rgba(255, 69, 0, 0.2);
+        }
+
+        .card-meta {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        /* --- Stat Blocks --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            /* Striped progress bar bg */
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--border-bright);
+        }
+
+        .stat-label {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        .stat-value.good {
+            color: var(--accent-green);
+        }
+
+        .stat-value.critical {
+            color: var(--accent-red);
+        }
+
+        .stat-value.warning {
+            color: gold;
+        }
+
+        /* --- Data Tables --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-mono);
+            font-size: 11px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--border-bright);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-primary);
+            cursor: crosshair;
+        }
+
+        /* Cell styles */
+        .cell-id {
+            color: var(--accent-teal);
+        }
+
+        .cell-primary {
+            color: var(--text-primary);
+            font-family: var(--font-ui);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 9px;
+            text-transform: uppercase;
+            border: 1px solid currentColor;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .badge-success {
+            color: var(--accent-green);
+        }
+
+        .badge-good {
+            color: var(--accent-green);
+        }
+
+        .badge-warning {
+            color: gold;
+        }
+
+        .badge-danger {
+            color: var(--accent-red);
+        }
+
+        .badge-neutral {
+            color: var(--text-dim);
+            border-color: var(--border-bright);
+        }
+
+        /* --- Buttons & Inputs --- */
+        .btn {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 8px 16px;
+            cursor: pointer;
+            border: 1px solid var(--border-bright);
+            background: transparent;
+            color: var(--text-primary);
+            transition: all 0.1s;
+        }
+
+        .btn-primary {
+            background: var(--accent-orange);
+            color: #000;
+            border-color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 10px;
+        }
+
+        .input,
+        .select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-bright);
+            color: var(--text-primary);
+            padding: 10px;
+            width: 100%;
+            font-family: var(--font-mono);
+            font-size: 12px;
+        }
+
+        .input:focus,
+        .select:focus {
+            outline: none;
+            border-color: var(--accent-orange);
+        }
+
+        /* --- Modal --- */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            /* High opacity matte background */
+            z-index: 100;
+            display: none;
+        }
+
+        .modal-backdrop.active {
+            display: block;
+        }
+
+        .modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            max-height: 90vh;
+            background: var(--bg-panel);
+            border: 2px solid var(--border-bright);
+            box-shadow: 0 0 0 1px #000;
+            display: none;
+            z-index: 101;
+            display: flex;
+            flex-direction: column;
+            /* Start hidden */
+            display: none;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-header {
+            background: #111;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-bright);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-bright);
+            background: #111;
+            text-align: right;
+        }
+
+        /* --- Login --- */
+        .login-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-base);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            /* Grid background */
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .login-screen.hidden {
+            display: none;
+        }
+
+        .login-box {
+            width: 360px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-bright);
+            padding: 32px;
+            position: relative;
+        }
+
+        .login-box::before {
+            content: 'AUTH_GATEWAY V1.0';
+            position: absolute;
+            top: -20px;
+            left: 0;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-dim);
+        }
+
+        /* Helpers */
+        .text-mono {
+            font-family: var(--font-mono);
+        }
+
+        .mb-2 {
+            margin-bottom: 8px;
+        }
+
+        .mb-4 {
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .app-shell {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Login -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <div style="margin-bottom: 24px; border-bottom: 1px solid var(--border-bright); padding-bottom: 16px;">
+                <h1
+                    style="font-family:var(--font-mono); font-size: 20px; color: var(--accent-orange); font-weight: 700;">
+                    HIMPELA <span style="color:var(--text-primary)">ACCESS</span></h1>
+            </div>
+
+            <div id="loginError"
+                style="background: rgba(255, 23, 68, 0.1); color: var(--accent-red); font-family:var(--font-mono); font-size:11px; padding: 8px; margin-bottom: 16px; display:none; border: 1px solid var(--accent-red);">
+            </div>
+
+            <div class="mb-4">
+                <label
+                    style="display:block; font-family:var(--font-mono); font-size:10px; color: var(--text-secondary); margin-bottom:6px;">USER_IDENTITY</label>
+                <select id="loginEmail" class="select">
+                    <option value="admin@test.com">ADMINISTRATOR (admin@test.com)</option>
+                    <option value="tech@test.com">TECHNICIAN_01 (tech@test.com)</option>
+                    <option value="dispatch@test.com">DISPATCHER (dispatch@test.com)</option>
+                    <option value="eng@test.com">ENGINEER (eng@test.com)</option>
+                </select>
+            </div>
+
+            <div class="mb-4">
+                <label
+                    style="display:block; font-family:var(--font-mono); font-size:10px; color: var(--text-secondary); margin-bottom:6px;">ACCESS_TOKEN</label>
+                <input type="password" id="loginPassword" class="input" value="test123" placeholder="••••••">
+            </div>
+
+            <button class="btn btn-primary" style="width:100%" onclick="App.login()">AUTHENTICATE</button>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div class="app-shell" id="appShell" style="display:none">
+        <aside class="sidebar">
+            <div class="brand-section">
+                <div class="brand-logo">HIMPELA_SYS</div>
+            </div>
+
+            <div class="nav-container" id="navContainer">
+                <!-- Nav Injected Here -->
+            </div>
+
+            <div class="user-panel">
+                <div class="user-block">
+                    <div class="user-icon" id="userAvatar">U</div>
+                    <div class="user-meta">
+                        <span class="user-name" id="userName">USER</span>
+                        <span class="user-role" id="userRole">ROLE</span>
+                    </div>
+                </div>
+                <button class="btn btn-sm" style="width:100%" onclick="App.logout()">TERMINATE SESSION</button>
+            </div>
+        </aside>
+
+        <main style="display:flex; flex-direction:column; overflow:hidden;">
+            <header class="topbar">
+                <div class="breadcrumbs" id="pageTitle">SYSTEM / OVERVIEW</div>
+                <div class="system-status">
+                    <span class="status-indicator status-animate" id="syncStatus">UPLINK_ESTABLISHED</span>
+                    <span style="color:var(--text-dim)">|</span>
+                    <span style="color:var(--text-secondary)" id="sysTime">00:00:00 UTC</span>
+                </div>
+            </header>
+
+            <div class="main-content" id="mainContent">
+                <!-- Content Injected Here -->
+            </div>
+
+            <!-- Pre-defined Views (Hidden) -->
+            <div id="view-dispatcher" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">DISPATCH_CONSOLE</span>
+                        <button class="btn btn-sm btn-primary" onclick="App.showCreateTicketModal()">+
+                            NEW_TICKET</button>
+                    </div>
+                    <div class="card-body">
+                        <div id="dispatchStats" class="stats-grid"></div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>TRACE_ID</th>
+                                    <th>PROBLEM</th>
+                                    <th>ASSET</th>
+                                    <th>SEVERITY</th>
+                                    <th>STATUS</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dispatchTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-engineering" style="display:none">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">ENGINEERING_STATION</span>
+                        <span class="card-meta">QUALITY_ASSURANCE_LAYER</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-label">PENDING_REVIEW</span>
+                                <span class="stat-value warning" id="engPendingCount">0</span>
+                            </div>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>WORK_ORDER</th>
+                                    <th>ASSET</th>
+                                    <th>TECHNICIAN</th>
+                                    <th>PHOTOS</th>
+                                    <th>SLA_DEADLINE</th>
+                                    <th>ACTION</th>
+                                </tr>
+                            </thead>
+                            <tbody id="engineeringTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-backdrop" id="modalBackdrop" onclick="App.closeModal()"></div>
+    <div class="modal" id="modal">
+        <div class="modal-header">
+            <div class="text-mono">
+                <div style="font-size:12px; color:var(--accent-orange); font-weight:700;">INSPECTION_RECORD</div>
+                <div style="font-size:10px; color:var(--text-dim);" id="modalSubtitle">ID: #000000</div>
+            </div>
+            <button class="btn btn-sm" onclick="App.closeModal()">[X]</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Details Injected Here -->
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="App.closeModal()">CLOSE_VIEW</button>
+        </div>
+    </div>
+
+    <script>
+
+    <!-- Attestation Modal -->
+    <div class="modal-backdrop" id="attestationBackdrop"></div>
+    <div class="modal" id="attestationModal" style="width: 500px; height: auto;">
+        <div class="modal-header">
+            <span class="card-title">FORMAL_ATTESTATION</span>
+        </div>
+        <div class="modal-body">
+            <div
+                style="background: rgba(255, 69, 0, 0.05); border: 1px solid var(--accent-orange); padding: 16px; margin-bottom: 24px;">
+                <p style="font-family: var(--font-mono); font-size: 11px; color: var(--accent-orange);">
+                    WARNING: You are about to commit an immutable record. This action is legally binding.
+                </p>
+            </div>
+            <p style="margin-bottom: 16px;">I hereby certify that:</p>
+            <div class="mb-4">
+                <label class="check-box-container"
+                    style="font-family: var(--font-mono); font-size: 12px; display: flex; align-items: start; cursor: pointer;">
+                    <input type="checkbox" id="attestCheck" style="margin-top:2px;">
+                    <span style="margin-left: 8px;" id="attestStatement">The data provided is accurate and complete to
+                        the best of my knowledge.</span>
+                </label>
+            </div>
+            <div class="mb-4">
+                <label
+                    style="display:block; font-family:var(--font-mono); font-size:10px; color: var(--text-secondary); margin-bottom:6px;">DIGITAL_SIGNATURE
+                    (Full Name)</label>
+                <input type="text" id="attestSignature" class="input" placeholder="Type your full name">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn" onclick="App.closeAttestationModal()">CANCEL</button>
+            <button class="btn btn-primary" onclick="App.confirmAttestation()">SIGN & COMMIT</button>
+        </div>
+    </div>
+
+    <!--Review Modal-- >
+            <div class="modal" id="reviewModal" style="width: 600px; height: auto;">
+                <div class="modal-header">
+                    <span class="card-title">ENGINEERING_REVIEW</span>
+                </div>
+                <div class="modal-body">
+                    <div id="reviewTargetInfo" class="mb-4"
+                        style="font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);">
+                        TARGET: INSPECTION #UNKNOWN
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="stat-label">DECISION</label>
+                        <select id="reviewDecision" class="select" onchange="App.toggleReworkFields()">
+                            <option value="APPROVED">APPROVE (CERTIFY_SAFE)</option>
+                            <option value="REJECTED">REJECT (FAIL_AUDIT)</option>
+                            <option value="REWORK">REQUEST_REWORK (RETURN_TO_TECH)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="stat-label">QUALITY_SCORES (1-100)</label>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                            <input type="number" id="scoreCompleteness" class="input" placeholder="Completeness" min="0"
+                                max="100">
+                                <input type="number" id="scorePhoto" class="input" placeholder="Photo Quality" min="0" max="100">
+                                    <input type="number" id="scoreTime" class="input" placeholder="Time Realism" min="0" max="100">
+                                        <input type="number" id="scoreData" class="input" placeholder="Data Accuracy" min="0" max="100">
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="stat-label">COMMENTS</label>
+                                        <textarea id="reviewComments" class="input" rows="3"
+                                            placeholder="Technical assessment notes..."></textarea>
+                                    </div>
+
+                                    <div id="reworkFields" style="display:none;">
+                                        <div class="mb-4">
+                                            <label class="stat-label">REWORK_REASON</label>
+                                            <input type="text" id="reworkReason" class="input">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button class="btn" onclick="App.closeReviewModal()">CANCEL</button>
+                                    <button class="btn btn-primary" onclick="App.submitReview()">PROCEED_TO_SIGN</button>
+                                </div>
+                        </div>
+    /*
+                        Himpela System Logic
+                        Optimized for Technical UI
+                        */
+                        const API = 'http://localhost:8080';
+
+                        // --- MOCK API FOR VERIFICATION ---
+                        window.fetch = async (url, opts) => {
+                            console.log("MOCK FETCH:", url, opts);
+                        const u = url.replace(API, '');
+
+                        // 1. AUTH
+                        if (u.includes('/auth/login')) {
+                                const body = JSON.parse(opts.body);
+                        let role = 'ENGINEER';
+                        if (body.email.includes('tech')) role = 'TECHNICIAN';
+                        if (body.email.includes('dispatch')) role = 'DISPATCHER';
+                        return {ok: true, json: async () => ({token: 'mock-token', role: role, user_id: 'mock-id' }) };
+                            }
+
+                        // 2. INSPECTIONS LIST
+                        if (u === '/v1/inspections' || u.includes('/v1/inspections?')) {
+                                return {ok: true, json: async () => ({
+                            inspections: [
+                        {id: 'uuid-1-tech-submit', status: 'IN_PROGRESS', asset_id: 'asset-1', technician_id: 'tech-1', started_at: '2023-10-27T10:00:00Z' },
+                        {id: 'uuid-2-eng-review', status: 'COMPLETED', asset_id: 'asset-2', technician_id: 'tech-1', started_at: '2023-10-26T10:00:00Z', completed_at: '2023-10-26T12:00:00Z' }
+                        ]
+                                }) };
+                            }
+
+                        // 3. ASSETS (Required for rendering)
+                        if (u === '/v1/assets') {
+                                return {ok: true, json: async () => ({
+                            assets: [
+                        {id: 'asset-1', name: 'Generator A', criticality: 'HIGH' },
+                        {id: 'asset-2', name: 'Pump B', criticality: 'MEDIUM' }
+                        ]
+                                }) };
+                            }
+
+                        // 4. SUBMIT INSPECTION
+                        if (u.includes('/submit')) {
+                                return {ok: true, json: async () => ({status: 'success' }) };
+                            }
+
+                        // 5. REVIEW INSPECTION
+                        if (u.includes('/review')) {
+                                return {ok: true, json: async () => ({status: 'success' }) };
+                            }
+
+                        // Default
+                        return {ok: true, json: async () => ({ }) };
+                        };
+                        let state = {token: null, user: null, view: 'overview', cache: {assets: { }, inspections: { } } };
+
+    // Clock
+    setInterval(() => {
+                            document.getElementById('sysTime').textContent = new Date().toISOString().split('T')[1].split('.')[0] + ' UTC';
+    }, 1000);
+
+                        const App = {
+                            async login() {
+    const email = document.getElementById('loginEmail').value;
+                        const password = document.getElementById('loginPassword').value;
+                        const errorEl = document.getElementById('loginError');
+
+                        try {
+                            errorEl.style.display = 'none';
+                        // Show loading state on button
+                        const btn = document.querySelector('.login-box .btn-primary');
+                        const originalText = btn.textContent;
+                        btn.textContent = 'AUTHENTICATING...';
+
+                        const res = await fetch(`${API}/v1/auth/login`, {
+                            method: 'POST',
+                        headers: {'Content-Type': 'application/json' },
+                        body: JSON.stringify({email, password})
+    });
+
+                        if (!res.ok) {
+    const err = await res.json().catch(() => ({ }));
+                        throw new Error(err.error || 'AUTH_FAIL');
+    }
+
+                        const data = await res.json();
+                        state.token = data.token;
+                        state.user = {email, role: data.role, id: data.user_id };
+
+                        document.getElementById('loginScreen').classList.add('hidden');
+                        document.getElementById('appShell').style.display = 'grid';
+                        document.getElementById('userName').textContent = email.split('@')[0].toUpperCase();
+                        document.getElementById('userRole').textContent = data.role;
+                        document.getElementById('userAvatar').textContent = email[0].toUpperCase();
+
+                        // Role-based Routing
+                        if (data.role === 'DISPATCHER') {
+                            App.renderDispatch();
+    } else if (data.role === 'ENGINEER') {
+                            App.renderEngineering();
+    } else {
+                            App.renderOverview();
+    }
+
+
+                        App.renderNav();
+                        App.showView('overview');
+    } catch (e) {
+                            errorEl.textContent = 'ERR: ' + e.message.toUpperCase();
+                        errorEl.style.display = 'block';
+    } finally {
+                            document.querySelector('.login-box .btn-primary').textContent = 'AUTHENTICATE';
+    }
+    },
+
+                        logout() {
+                            state = { token: null, user: null, view: 'overview', cache: { assets: {}, inspections: {} } };
+                        document.getElementById('loginScreen').classList.remove('hidden');
+                        document.getElementById('appShell').style.display = 'none';
+    },
+
+                        async api(path, method = 'GET', body = null) {
+    const opts = {method, headers: {'Content-Type': 'application/json' } };
+                        if (state.token) opts.headers['Authorization'] = 'Bearer ' + state.token;
+                        if (body) opts.body = JSON.stringify(body);
+                        const res = await fetch(API + path, opts);
+    if (!res.ok) throw new Error((await res.json().catch(() => ({ }))).error || 'REQ_FAIL');
+                        return res.json();
+    },
+
+                        renderNav() {
+    const isAdmin = state.user?.role === 'ADMIN';
+                        const sections = {
+                            'Operations': [
+                        {id: 'overview', label: 'Overview' },
+                        {id: 'inspections', label: 'Inspections' },
+                        {id: 'assets', label: 'Assets' }
+                        ],
+                        'Intelligence': isAdmin ? [
+                        {id: 'trust', label: 'Trust Scores' },
+                        {id: 'violations', label: 'Violations' }
+                        ] : [],
+                        'Compliance': isAdmin ? [
+                        {id: 'audit', label: 'Audit Log' }
+                        ] : []
+    };
+
+                        let html = '';
+                        for (const [section, items] of Object.entries(sections)) {
+    if (items.length === 0) continue;
+                        html += `<div style="margin-bottom: 24px">
+                            <div class="nav-section-label">${section}</div>
+                            ${items.map(item => `
+        <div class="nav-item ${state.view === item.id ? 'active' : ''}" onclick="App.showView('${item.id}')">
+            <span style="display:inline-block; width:4px; margin-right:8px; opacity:0.3;">/</span>
+            ${item.label.toUpperCase()}
+        </div>
+        `).join('')}
+                        </div>`;
+    }
+                        document.getElementById('navContainer').innerHTML = html;
+    },
+
+                        showView(view) {
+                            state.view = view;
+                        App.renderNav();
+                        const views = {
+                            overview: App.overview,
+                        inspections: App.inspections,
+                        assets: App.assets,
+                        trust: App.trust,
+                        violations: App.violations,
+                        audit: App.audit
+    };
+                        if (views[view]) views[view]();
+    },
+
+    // UI Helpers
+    loading: () => '<div style="font-family:var(--font-mono); color:var(--text-dim); text-align:center; padding:60px;">[
+                            INITIALIZING_DATA_STREAM ]<br><br>Please wait...</div>',
+
+    error: (msg) => `<div
+                                    style="border:1px solid var(--accent-red); background:rgba(255,23,68,0.1); color:var(--accent-red); padding:24px; font-family:var(--font-mono); text-align:center;">
+                                    <div style="font-weight:700; margin-bottom:8px;">CONNECTION_ERROR</div>
+                                    ${msg}
+                                </div>`,
+
+                                badge(type, text) {
+    const map = {
+                                    'SYNCED': 'good', 'COMPLETED': 'good', 'APPROVED': 'good',
+                                'PENDING': 'warning', 'IN_PROGRESS': 'warning', 'DRAFT': 'neutral',
+                                'CRITICAL': 'danger', 'HIGH': 'warning', 'MEDIUM': 'neutral', 'LOW': 'neutral',
+                                'DISPUTED': 'danger'
+    };
+                                const colorClass = map[text] || map[type] || 'neutral';
+                                return `<span class="badge badge-${colorClass}">${text}</span>`;
+    },
+
+                                // VIEWS
+                                async overview() {
+                                    document.getElementById('pageTitle').innerHTML = 'SYSTEM <span style="color:var(--text-secondary)">/</span>
+    OVERVIEW';
+                                const content = document.getElementById('mainContent');
+                                content.innerHTML = App.loading();
+
+                                try {
+    const [assetsData, inspData] = await Promise.all([
+    App.api('/v1/assets').catch(err => {console.error(err); return {assets: [] }; }),
+    App.api('/v1/inspections').catch(err => {console.error(err); return {inspections: [] }; })
+                                ]);
+
+                                const assets = assetsData.assets || [];
+                                const inspections = inspData.inspections || [];
+    assets.forEach(a => state.cache.assets[a.id] = a);
+    inspections.forEach(i => state.cache.inspections[i.id] = i);
+
+    const synced = inspections.filter(i => i.status === 'SYNCED').length;
+    const critical = assets.filter(a => a.criticality === 'CRITICAL').length;
+
+                                content.innerHTML = `
+                                <div class="stats-grid">
+                                    <div class="stat-card">
+                                        <span class="stat-label">TOTAL_ASSETS</span>
+                                        <span class="stat-value">${assets.length}</span>
+                                    </div>
+                                    <div class="stat-card">
+                                        <span class="stat-label">INSPECTIONS</span>
+                                        <span class="stat-value">${inspections.length}</span>
+                                    </div>
+                                    <div class="stat-card">
+                                        <span class="stat-label">SYNC_STATUS</span>
+                                        <span class="stat-value good">${synced}</span>
+                                    </div>
+                                    <div class="stat-card">
+                                        <span class="stat-label">CRITICAL_ALERTS</span>
+                                        <span class="stat-value ${critical > 0 ? 'critical' : ''}">${critical}</span>
+                                    </div>
+                                </div>
+
+                                <div class="card">
+                                    <div class="card-header">
+                                        <span class="card-title">LIVE_FEED</span>
+                                        <span class="card-meta">RECENT_ENTRIES</span>
+                                    </div>
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>ASSET_NAME</th>
+                                                <th>STATUS</th>
+                                                <th>PRIORITY</th>
+                                                <th>TIMESTAMP</th>
+                                                <th>REF_ID</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${inspections.slice(0, 10).map(i => {
+                                                const a = state.cache.assets[i.asset_id] || {};
+                                                return `<tr onclick="App.openInspection('${i.id}')">
+                    <td class="cell-primary">${a.name || 'UNKNOWN'}</td>
+                    <td>${App.badge('status', i.status)}</td>
+                    <td>${App.badge('crit', a.criticality || 'LOW')}</td>
+                    <td class="text-mono">${i.started_at ? i.started_at.substring(0, 16).replace('T', ' ') : '-'}</td>
+                    <td class="cell-id">${i.id.substring(0, 8)}</td>
+                </tr>`;
+                                            }).join('') || '<tr>
+                                                < td colspan="5" style="padding:24px; text-align:center; color:var(--text-dim)">NO_DATA_AVAILABLE
+                                            (CHECK CONNECTION)</td>
+                                    </tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                        `;
+    } catch (e) {
+                            content.innerHTML = App.error(e.message);
+    }
+    },
+
+                        async inspections() {
+                            document.getElementById('pageTitle').innerHTML = 'SYSTEM <span style="color:var(--text-secondary)">/</span>
+    INSPECTIONS_REGISTRY';
+                        const content = document.getElementById('mainContent');
+                        content.innerHTML = App.loading();
+
+                        try {
+    const [inspData, assetsData] = await Promise.all([
+                        App.api('/v1/inspections'),
+                        App.api('/v1/assets')
+                        ]);
+
+                        const inspections = inspData.inspections || [];
+                        const assets = assetsData.assets || [];
+    assets.forEach(a => state.cache.assets[a.id] = a);
+
+                        content.innerHTML = `
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">FULL_REGISTRY</span>
+                                <span class="card-meta">COUNT: ${inspections.length}</span>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>REF_ID</th>
+                                        <th>ASSET</th>
+                                        <th>PRIORITY</th>
+                                        <th>STATUS</th>
+                                        <th>START_TIME</th>
+                                        <th>END_TIME</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${inspections.map(i => {
+                                        const a = state.cache.assets[i.asset_id] || {};
+                                        return `<tr onclick="App.openInspection('${i.id}')">
+                    <td class="cell-id">${i.id.substring(0, 8)}</td>
+                    <td class="cell-primary">${a.name || 'UNKNOWN'}</td>
+                    <td>${App.badge('crit', a.criticality || 'LOW')}</td>
+                    <td>${App.badge('status', i.status)}</td>
+                    <td class="text-mono">${i.started_at ? i.started_at.substring(5, 16).replace('T', ' ') : '-'}</td>
+                    <td class="text-mono">${i.completed_at ? i.completed_at.substring(5, 16).replace('T', ' ') : '-'}
+                    </td>
+                </tr>`;
+                                    }).join('') || '<tr>
+                                        < td colspan="6" style="padding:40px; text-align:center; color:var(--text-dim)">NO_INSPECTIONS_FOUND
+                                </td>
+                            </tr>'}
+                        </tbody>
+                    </table>
+                </div>
+                `;
+    } catch (e) {
+                    content.innerHTML = App.error(e.message);
+    }
+    },
+
+                async assets() {
+                    document.getElementById('pageTitle').innerHTML = 'SYSTEM <span style="color:var(--text-secondary)">/</span>
+    ASSET_DATABASE';
+                const content = document.getElementById('mainContent');
+                content.innerHTML = App.loading();
+
+                try {
+    const data = await App.api('/v1/assets');
+                const assets = data.assets || [];
+    assets.forEach(a => state.cache.assets[a.id] = a);
+
+                content.innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">INVENTORY</span>
+                        <span class="card-meta">COUNT: ${assets.length}</span>
+                    </div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ASSET_NAME</th>
+                                <th>SERIAL_NO</th>
+                                <th>TYPE_CLASS</th>
+                                <th>CRITICALITY</th>
+                                <th>LOCATION_REF</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${assets.map(a => `<tr>
+                    <td class="cell-primary">${a.name}</td>
+                    <td class="text-mono" style="color:var(--text-dim)">${a.serial_number || '-'}</td>
+                    <td>${a.asset_type || '-'}</td>
+                    <td>${App.badge('crit', a.criticality || 'LOW')}</td>
+                    <td class="text-mono">${a.location || '-'}</td>
+                </tr>`).join('') || '<tr>
+                                < td colspan="5" style="padding:40px; text-align:center; color:var(--text-dim)">NO_ASSETS_FOUND</td>
+                    </tr>'}
+                </tbody>
+            </table>
+    </div >
+            `;
+    } catch (e) {
+    content.innerHTML = App.error(e.message);
+    }
+    },
+
+    async trust() {
+    document.getElementById('pageTitle').innerHTML = 'INTELLIGENCE <span style="color:var(--text-secondary)">/</span>
+    TRUST_METRICS';
+    const content = document.getElementById('mainContent');
+    content.innerHTML = App.loading();
+
+    try {
+    const data = await App.api('/v1/trust/executive-summary').catch(() => ({}));
+
+    content.innerHTML = `
+            < div class="stats-grid" >
+        <div class="stat-card">
+            <div class="stat-label">AVG_TRUST_INDEX</div>
+            <div class="stat-value">${data.average_trust_score || 'N/A'}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">RISK_DETECTION</div>
+            <div class="stat-value ${data.high_risk_assets > 0 ? 'critical' : ''}">${data.high_risk_assets || 0}</div>
+        </div>
+    </div >
+
+            <div class="card">
+                <div class="card-header"><span class="card-title">CALCULATION_METHODOLOGY</span></div>
+                <div class="card-body">
+                    <p style="font-family:var(--font-mono); color:var(--text-secondary); line-height:1.6; font-size:12px;">
+                >> ALGORITHM: MULTI_FACTOR_WEIGHTED_AVG<br>
+                >> INPUTS: GEOLOCATION_VARIANCE, TEMPORAL_CONSISTENCY, EVIDENCE_Hash<br>
+                >> THRESHOLDS: HIGH(>70), MED(40-69), LOW(<40)<br>
+                                    <br>
+                                        [NOTE]: Low scores trigger mandatory manual review protocols.
+                                    </p>
+                                </div>
+                            </div>
+                            `;
+    } catch (e) {
+                                content.innerHTML = App.error(e.message);
+    }
+    },
+
+                            async violations() {
+                                document.getElementById('pageTitle').innerHTML = 'INTELLIGENCE <span style="color:var(--text-secondary)">/</span>
+    POLICY_VIOLATIONS';
+                            document.getElementById('mainContent').innerHTML = App.error("NO_ACTIVE_VIOLATIONS_DETECTED");
+    },
+
+                            async audit() {
+                                document.getElementById('pageTitle').innerHTML = 'COMPLIANCE <span style="color:var(--text-secondary)">/</span>
+    AUDIT_LOG';
+                            document.getElementById('mainContent').innerHTML = `<div class="card">
+                                <div class="card-body text-mono" style="color:var(--text-dim); text-align:center; padding:40px;">
+                                    [SECURE_LOG_EMPTY]</div>
+                            </div>`;
+    },
+
+                            // MODAL
+                            async openInspection(id) {
+    const inspection = state.cache.inspections[id];
+                            if (!inspection) return;
+
+                            const asset = state.cache.assets[inspection.asset_id] || { };
+                            document.getElementById('modalSubtitle').textContent = `UUID: ${id}`;
+
+                            document.getElementById('modalBody').innerHTML = `
+                            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+                                <div>
+                                    <div class="text-mono" style="color:var(--accent-orange); font-size:10px; margin-bottom:8px;">ASSET_DATA
+                                    </div>
+                                    <table style="border:1px solid var(--border-bright);">
+                                        <tr>
+                                            <td style="width:100px; color:var(--text-dim)">NAME</td>
+                                            <td class="text-mono">${asset.name}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color:var(--text-dim)">SERIAL</td>
+                                            <td class="text-mono">${asset.serial_number}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color:var(--text-dim)">CRITICALITY</td>
+                                            <td>${App.badge('crit', asset.criticality)}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div>
+                                    <div class="text-mono" style="color:var(--accent-orange); font-size:10px; margin-bottom:8px;">
+                                        INSPECTION_META</div>
+                                    <table style="border:1px solid var(--border-bright);">
+                                        <tr>
+                                            <td style="width:100px; color:var(--text-dim)">STATUS</td>
+                                            <td>${App.badge('status', inspection.status)}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color:var(--text-dim)">STARTED</td>
+                                            <td class="text-mono">${inspection.started_at || '-'}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="color:var(--text-dim)">TECHNICIAN</td>
+                                            <td class="text-mono">${inspection.technician_id?.substring(0, 8) || '-'}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div style="margin-top:24px;">
+                                <div class="text-mono" style="color:var(--accent-orange); font-size:10px; margin-bottom:8px;">ATTESTATION_DIGEST
+                                </div>
+                                <div
+                                    style="background:#0D0E11; border:1px solid var(--border-bright); padding:16px; font-family:var(--font-mono); color:var(--text-secondary); font-size:11px;">
+            > TIMESTAMP: ${inspection.completed_at || 'PENDING'}<br>
+            > GPS_FIX: LOCKED<br>
+            > TECHNICIAN_SIGNATURE: VERIFIED<br>
+                                                <br>
+                                                    "I attest that this inspection was performed accurately and completely to the best of my professional
+                                                    knowledge."
+                                                </div>
+                                            </div>
+                                            `;
+
+                                            const modal = document.getElementById('modal');
+
+                                            if (state.user?.role === 'ENGINEER' && inspection.status === 'COMPLETED') {
+                     const btn = document.createElement('button');
+                                            btn.className = 'btn btn-primary';
+                                            btn.style.marginRight = '8px';
+                                            btn.innerText = 'START_REVIEW';
+                     btn.onclick = () => App.openReviewModal(id);
+                                            footer.insertBefore(btn, footer.firstChild);
+                }
+                                            if (state.user?.role === 'TECHNICIAN' && inspection.status !== 'COMPLETED' && inspection.status !== 'SYNCED') {
+                                                const btn = document.createElement('button');
+                                            btn.className = 'btn btn-primary';
+                                            btn.style.marginRight = '8px';
+                                            btn.innerText = 'COMPLETE & ATTEST';
+                                                btn.onclick = () => App.submitInspection(id);
+                                            footer.insertBefore(btn, footer.firstChild);
+                                            }
+            },
+
+                                            async renderDispatch() {
+                                                state.view = 'dispatch';
+                                            document.getElementById('pageTitle').innerHTML = 'SYSTEM / <span>DISPATCH_CONSOLE</span>';
+                                            document.getElementById('mainContent').innerHTML = document.getElementById('view-dispatcher').innerHTML;
+
+                                            // Fetch stats/tickets
+                                            try {
+    const res = await fetch(`${API}/v1/tickets`, {
+                                                headers: {'Authorization': `Bearer ${state.token}` }
+    });
+                                            const data = await res.json();
+
+                                            // Render Metrics
+                                            document.getElementById('dispatchStats').innerHTML = `
+                                            <div class="stat-card">
+                                                <span class="stat-label">TOTAL_TICKETS</span>
+                                                <span class="stat-value">${data.count || 0}</span>
+                                            </div>
+                                            <div class="stat-card">
+                                                <span class="stat-label">OPEN</span>
+                                                <span class="stat-value warning">${(data.tickets || []).filter(t => t.status === 'OPEN').length}</span>
+                                            </div>
+                                            <div class="stat-card">
+                                                <span class="stat-label">CRITICAL</span>
+                                                <span class="stat-value critical">${(data.tickets || []).filter(t => t.severity === 'CRITICAL').length}</span>
+                                            </div>
+                                            `;
+
+                                            // Render Table
+                                            const tbody = document.getElementById('dispatchTableBody');
+    if (data.tickets && data.tickets.length > 0) {
+                                                tbody.innerHTML = data.tickets.map(t => `
+    <tr onclick="App.openTicketDetails('${t.id}')">
+        <td class="cell-id">${t.trace_id}</td>
+        <td class="cell-primary">${t.problem_category}</td>
+        <td>${t.asset_name || t.asset_id.substring(0, 8)}</td>
+        <td><span class="badge ${t.severity === 'CRITICAL' ? 'badge-danger' : 'badge-neutral'}">${t.severity}</span>
+        </td>
+        <td><span class="badge badge-neutral">${t.status}</span></td>
+        <td><button class="btn btn-sm">MANAGE</button></td>
+    </tr>
+    `).join('');
+    } else {
+                                                tbody.innerHTML = '<tr>
+                                                < td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim)">NO_ACTIVE_TICKETS</td>
+                                    </tr>';
+    }
+    } catch (e) {
+                                        console.error(e);
+    }
+    },
+
+                                    async renderEngineering() {
+                                        state.view = 'engineering';
+                                    document.getElementById('pageTitle').innerHTML = 'SYSTEM / <span>ENGINEERING_STATION</span>';
+                                    document.getElementById('mainContent').innerHTML = document.getElementById('view-engineering').innerHTML;
+
+                                    // Load Pending Reviews
+                                    try {
+                    const res = await fetch(`${API}/v1/inspections?status=COMPLETED`, {
+                                        headers: {'Authorization': `Bearer ${state.token}` } // Not using App.api as we want to handle list specific logic
+                    });
+                                    const data = await res.json();
+
+                                    const pending = data.inspections || [];
+                                    document.getElementById('engPendingCount').textContent = pending.length;
+
+                                    const tbody = document.getElementById('engineeringTableBody');
+                     if (pending.length > 0) {
+                                        tbody.innerHTML = pending.map(i => `
+                            <tr onclick="App.openInspection('${i.id}')">
+                                <td class="cell-id">${i.id.substring(0, 8)}</td>
+                                <td class="cell-primary">ASSET_REF</td> <!-- We might need to cache asset map or fetch it -->
+    <td>${i.technician_id.substring(0, 8)}</td>
+    <td>YES</td>
+    <td class="text-mono">URGENT</td>
+    <td><button class="btn btn-sm btn-primary">REVIEW</button></td>
+    </tr>
+    `).join('');
+
+    // Prefetch assets for better display next time (lazy)
+    // data.inspections.forEach(...)
+    } else {
+                                        tbody.innerHTML = '<tr>
+                                        < td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim)">NO_PENDING_REVIEWS_DETECTED</td>
+                            </tr>';
+    }
+
+    } catch (e) {
+                                console.error("Engineering load error", e);
+                            document.getElementById('engineeringTableBody').innerHTML =
+                            '<tr>
+                                <td colspan="6" style="text-align:center; padding:24px; color:var(--text-dim)">ERROR_LOADING_DATA</td>
+                            </tr>';
+    }
+    },
+
+                            showCreateTicketModal() {
+                                // TODO: Implement Ticket Creation Form
+                                alert('TICKET_CREATION_FORM: PENDING_IMPLEMENTATION');
+    },
+
+                            openTicketDetails(id) {
+                                // TODO: Implement Details View
+                                console.log('Open ticket', id);
+    },
+
+                            renderOverview() {
+                                // Original Dashboard Logic
+                                // For now, we just reload the page or keep current logic if we had it wrapped
+                                location.reload();
+    },
+
+                            logout() {
+                                state.token = null;
+                            state.user = null;
+                            document.getElementById('appShell').style.display = 'none';
+                            document.getElementById('loginScreen').classList.remove('hidden');
+    },
+
+                            closeModal() {
+                                document.getElementById('modal').classList.remove('active');
+                            document.getElementById('modalBackdrop').classList.remove('active');
+    },
+
+                            // --- ATTESTATION LOGIC ---
+                            showAttestationModal(declarationText, callback) {
+                                document.getElementById('attestationBackdrop').classList.add('active');
+                            document.getElementById('attestationModal').classList.add('active');
+                            document.getElementById('attestCheck').checked = false;
+                            document.getElementById('attestSignature').value = '';
+                            document.getElementById('attestStatement').textContent = declarationText || "The data provided is accurate and
+                            complete to the best of my knowledge.";
+                            App.pendingAttestationCallback = callback;
+    },
+
+                            closeAttestationModal() {
+                                document.getElementById('attestationBackdrop').classList.remove('active');
+                            document.getElementById('attestationModal').classList.remove('active');
+                            App.pendingAttestationCallback = null;
+    },
+
+                            confirmAttestation() {
+    const checked = document.getElementById('attestCheck').checked;
+                            const signature = document.getElementById('attestSignature').value;
+
+                            if (!checked) {
+                                alert("You must check the certification box.");
+                            return;
+    }
+                            if (signature.length < 3) {alert("Please sign with your full name."); return; } const declaration=`I certify:
+                            ${document.getElementById('attestStatement').textContent} Signed: ${signature}`; if
+                            (App.pendingAttestationCallback) {App.pendingAttestationCallback(declaration); } App.closeAttestationModal(); },
+                            submitInspection(id) { const
+                            declaration="I certify that all inspection data captured is accurate to the physical reality of the asset." ;
+        App.showAttestationModal(declaration, async (signedDecl)=> {
+        try {
+                                await App.api(`/v1/inspections/${id}/submit`, 'POST', { declaration: signedDecl });
+                            alert("INSPECTION_SUBMITTED");
+                            App.closeModal();
+                            if (App.inspections) App.inspections(); // Refresh list
+        } catch (e) {
+                                alert("Submission Failed: " + e.message);
+        }
+        });
+        },
+        // --- REVIEW LOGIC --- openReviewModal(inspectionId) {App.currentReviewId = inspectionId;
+                            document.getElementById('attestationBackdrop').classList.add('active'); // Reuse backdrop
+                            document.getElementById('reviewModal').classList.add('active');
+                            document.getElementById('reviewTargetInfo').textContent=`TARGET: INSPECTION #${inspectionId.substring(0, 8)}`;
+        }, closeReviewModal() {document.getElementById('attestationBackdrop').classList.remove('active');
+        document.getElementById('reviewModal').classList.remove('active'); App.currentReviewId=null; },
+                            toggleReworkFields() { const val=document.getElementById('reviewDecision').value;
+        document.getElementById('reworkFields').style.display=val==='REWORK' ? 'block' : 'none' ; }, submitReview() {
+        const decision=document.getElementById('reviewDecision').value; const
+                            completeness=parseInt(document.getElementById('scoreCompleteness').value) || 0; const
+                            photo=parseInt(document.getElementById('scorePhoto').value) || 0; const
+                            time=parseInt(document.getElementById('scoreTime').value) || 0; const
+                            dataAcc=parseInt(document.getElementById('scoreData').value) || 0; if (decision==='APPROVED' && (completeness <
+            80 || photo < 80)) {alert("Blocking Approval: Scores must be>80 for approval.");
+                            return;
+            }
+
+                            const declaration = `I, as a certified engineer, have reviewed this inspection data. Decision: ${decision}.
+                            Scores verified.`;
+
+            App.showAttestationModal(declaration, async (signatureFullDeclaration) => {
+            // Actual API Call
+            try {
+            const body = {
+                                decision: decision,
+                            completeness_score: completeness,
+                            photo_quality_score: photo,
+                            time_realism_score: time,
+                            measurement_accuracy_score: dataAcc,
+                            review_comments: document.getElementById('reviewComments').value,
+                            declaration: signatureFullDeclaration, // This goes to the backend!
+                            rework_reason: document.getElementById('reworkReason').value
+            };
+
+            // We need the proper endpoint for workflow review.
+            // Assuming POST /v1/inspections/{id}/review
+                            await App.api(`/v1/inspections/${App.currentReviewId}/review`, 'POST', body);
+                            alert("REVIEW_SUBMITTED");
+                            App.closeReviewModal();
+                            App.renderEngineering(); // Refresh
+                            App.closeModal(); // Close detail view too
+            } catch (e) {
+                                alert(" submission failed: " + e.message);
+            }
+            });
+            }
+            };
+    </script>
+</body>
+
+</html>

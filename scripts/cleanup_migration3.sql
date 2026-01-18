@@ -1,0 +1,23 @@
+-- Cleanup partial migration 003 objects
+DROP INDEX IF EXISTS idx_media_inspection;
+DROP INDEX IF EXISTS idx_media_item;
+DROP INDEX IF EXISTS idx_media_pending;
+DROP INDEX IF EXISTS idx_media_uploader;
+DROP VIEW IF EXISTS v_inspection_media_stats;
+DROP VIEW IF EXISTS v_user_management;
+DROP TRIGGER IF EXISTS trg_media_immutable ON media_uploads;
+DROP FUNCTION IF EXISTS prevent_confirmed_media_modification();
+DROP TABLE IF EXISTS media_uploads;
+DROP TABLE IF EXISTS password_reset_tokens;
+DROP TYPE IF EXISTS media_upload_status;
+ALTER TABLE inspections DROP COLUMN IF EXISTS created_by;
+ALTER TABLE inspections DROP COLUMN IF EXISTS last_modified_by;
+ALTER TABLE users DROP CONSTRAINT IF EXISTS chk_deactivation_consistency;
+ALTER TABLE users DROP COLUMN IF EXISTS deactivated_at;
+ALTER TABLE users DROP COLUMN IF EXISTS deactivated_by;
+ALTER TABLE users DROP COLUMN IF EXISTS last_login_at;
+ALTER TABLE users DROP COLUMN IF EXISTS failed_login_attempts;
+ALTER TABLE users DROP COLUMN IF EXISTS locked_until;
+DROP INDEX IF EXISTS idx_reset_tokens_user;
+DROP INDEX IF EXISTS idx_reset_tokens_hash;
+DROP INDEX IF EXISTS idx_reset_tokens_expires;

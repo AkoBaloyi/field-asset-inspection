@@ -1,0 +1,37 @@
+# Git
+.git
+.gitignore
+
+# Documentation
+*.md
+!README.md
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
+.env.*
+
+# Database
+pgdata/
+
+# Docker
+docker-compose*.yml
+Dockerfile*
+
+# Mobile app (not needed for backend build)
+mobile/
+
+# Test files
+*_test.go
+**/*_test.go
+
+# Build artifacts
+bin/
+dist/
+
+# OS
+.DS_Store
+Thumbs.db

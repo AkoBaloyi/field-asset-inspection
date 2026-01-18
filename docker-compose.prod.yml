@@ -1,0 +1,57 @@
+# ============================================================================
+# Docker Compose - Production Configuration
+# ============================================================================
+# Usage:
+#   docker-compose -f docker-compose.prod.yml up -d
+#   
+# For cloud deployment, use this with Docker Swarm or as reference for
+# container orchestration platforms (ECS, Cloud Run, Azure Container Apps)
+# ============================================================================
+
+services:
+  # ==========================================================================
+  # Go API Backend (Production)
+  # ==========================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fai-api-prod
+    restart: always
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "${DATABASE_URL}"
+      JWT_SECRET: "${JWT_SECRET}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+      # S3 Configuration (optional)
+      S3_BUCKET: "${S3_BUCKET:-}"
+      AWS_REGION: "${AWS_REGION:-us-east-1}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-}"
+      # Rate Limiting
+      RATE_LIMIT_RPS: "${RATE_LIMIT_RPS:-10}"
+      RATE_LIMIT_BURST: "${RATE_LIMIT_BURST:-20}"
+      # Alert Configuration
+      ALERT_WEBHOOK_URL: "${ALERT_WEBHOOK_URL:-}"
+      ALERT_EMAIL_ENDPOINT: "${ALERT_EMAIL_ENDPOINT:-}"
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    # Security hardening
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 128M

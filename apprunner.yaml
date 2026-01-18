@@ -1,0 +1,20 @@
+# AWS App Runner Configuration
+# Simpler alternative to ECS for alpha testing
+# Deploy via: aws apprunner create-service --cli-input-json file://apprunner-service.json
+
+version: 1.0
+runtime: docker
+build:
+  commands:
+    build:
+      - docker build -t fai-api .
+run:
+  runtime-version: latest
+  command: /server
+  network:
+    port: 8080
+  env:
+    - name: PORT
+      value: "8080"
+    - name: LOG_LEVEL
+      value: "info"

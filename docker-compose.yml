@@ -1,0 +1,109 @@
+# ============================================================================
+# Docker Compose - Field Asset Inspection System
+# ============================================================================
+# Usage:
+#   docker-compose up -d              # Start all services
+#   docker-compose logs -f api        # Follow API logs
+#   docker-compose down -v            # Stop and remove volumes
+# ============================================================================
+
+services:
+  # ==========================================================================
+  # PostgreSQL Database
+  # ==========================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: fai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-inspections}
+    volumes:
+      # Persistent data storage
+      - ./pgdata:/var/lib/postgresql/data
+      # Optional: init scripts run on first start
+      # - ./scripts/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-inspections}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fai-network
+
+  # ==========================================================================
+  # Database Migrator (runs once on startup)
+  # ==========================================================================
+  migrator:
+    image: migrate/migrate:v4.17.0
+    container_name: fai-migrator
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations:ro
+    command: [
+      "-path", "/migrations",
+      "-database", "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-inspections}?sslmode=disable",
+      "up"
+    ]
+    networks:
+      - fai-network
+    # Exit after migration completes
+    restart: "no"
+
+  # ==========================================================================
+  # Go API Backend
+  # ==========================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: fai-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrator:
+        condition: service_completed_successfully
+    environment:
+      PORT: "8080"
+      DATABASE_URL: "postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-inspections}?sslmode=disable"
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_IN_PRODUCTION_USE_STRONG_SECRET}
+      # Optional: Set log level
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - fai-network
+    # Security: Read-only filesystem where possible
+    read_only: true
+    # Security: Drop all capabilities
+    cap_drop:
+      - ALL
+    # Security: No new privileges
+    security_opt:
+      - no-new-privileges:true
+
+# ==========================================================================
+# Networks
+# ==========================================================================
+networks:
+  fai-network:
+    driver: bridge
+
+# ==========================================================================
+# Volumes (alternative to bind mount for production)
+# ==========================================================================
+# volumes:
+#   pgdata:
+#     driver: local
